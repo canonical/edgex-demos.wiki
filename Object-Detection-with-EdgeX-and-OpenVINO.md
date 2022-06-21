@@ -8,8 +8,10 @@
 ```bash
 sudo snap install edgexfoundry --channel=latest/stable
 ```
-**[tip]** [Extend the default secret store tokens TTL](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers/#secret-store-token) from 1h to 72h to avoid running into expired tokens while preparing the demo.
-Note that tokens will expire if some components are stopped for a period longer than the validity. The restart command in the given instructions can be used to issue a fresh set of tokens.
+
+> **[tip]**  
+> [Extend the default secret store tokens TTL](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers/#secret-store-token) from 1h to 72h to avoid running into expired tokens while preparing the demo.
+> Note that tokens will expire if some components are stopped for a period longer than the validity. The restart command in the given instructions can be used to issue a fresh set of tokens.
 
 ### 2. (EdgeX) Setup Device USB Camera
 #### Install
@@ -29,15 +31,15 @@ sudo mv /var/snap/edgex-device-usb-camera/current/config/device-usb-camera/res/d
 /var/snap/edgex-device-usb-camera/current/config/device-usb-camera/res/devices/general.usb.camera.toml
 ```
 
-**[tip]** 
-Set the right video device (default is /dev/video0);
-We assume that the device name stays as default "example-camera" in the rest of this document:
-```bash
-sudo nano /var/snap/edgex-device-usb-camera/current/config/device-usb-camera/res/devices/general.usb.camera.toml
-```
-```bash
-sudo snap start --enable edgex-device-usb-camera
-```
+> **[tip]**  
+> Set the right video device (default is /dev/video0);
+> We assume that the device name stays as default "example-camera" in the rest of this document:
+> ```bash
+> sudo nano /var/snap/edgex-device-usb-camera/current/config/device-usb-> camera/res/devices/general.usb.camera.toml
+> ```
+> ```bash
+> sudo snap start --enable edgex-device-usb-camera
+> ```
 
 #### Start the stream
 ```bash
@@ -55,47 +57,51 @@ curl -X PUT -d '{
 
 Please have a look at [edgex-device-usb-camera](https://github.com/edgexfoundry/device-usb-camera#advanced-topics) for more video options.
 
-**[tip]** The usb camera could be stopped by:
-```bash
-curl -X PUT -d '{"StopStreaming": true
-}' http://localhost:59882/api/v2/device/name/example-camera/StopStreaming
-```
-Note that stopping the stream will cause openvino's container to exit! The container will automatically restart if there is a restart policy, but that may take up to a minute.
+> **[tip]**  
+> The usb camera could be stopped by:
+> ```bash
+> curl -X PUT -d '{"StopStreaming": true
+> }' http://localhost:59882/api/v2/device/name/example-camera/StopStreaming
+> ```
+> Note that stopping the stream will cause openvino's container to exit! The container will automatically restart if there is a restart policy, but that may take up to a minute.
 
-**[debug]** Check the video stream:
-Test URI with VLC. You would see a video window:
-If you don’t already have it:
-```bash
-sudo snap install vlc
-vlc rtsp://localhost:8554/stream/example-camera
-```
+> **[debug]**  
+> Check the video stream:
+> Test URI with VLC. You would see a video window:
+> If you don’t already have it:
+> ```bash
+> sudo snap install vlc
+> vlc rtsp://localhost:8554/stream/example-camera
+> ```
+>
+> If that didn’t work, use mplayer:
+> ```bash
+> mplayer rtsp://localhost:8554/stream/example-camera
+> ```
 
-If that didn’t work, use mplayer:
-```bash
-mplayer rtsp://localhost:8554/stream/example-camera
-```
+> **[tip]**  
+> Need to change the device/device profile after service has started? Update the local files, delete from core-metadata, and restart:
+> 
+> ```bash
+> # Delete device:
+> curl -X DELETE http://localhost:59881/api/v2/device/name/example-camera
+> 
+> # Delete profile, if modified:
+> curl -X DELETE http://localhost:59881/api/v2/deviceprofile/name/USB-Camera-General
+> 
+> # Restart:
+> sudo snap restart edgex-device-usb-camera
+> ```
+> Query the above URLs to make sure the changes have been reflected.
 
-**[tip]** Need to change the device/device profile after service has started? Update the local files, delete from core-metadata, and restart:
 
-
-```bash
-# Delete device:
-curl -X DELETE http://localhost:59881/api/v2/device/name/example-camera
-
-# Delete profile, if modified:
-curl -X DELETE http://localhost:59881/api/v2/deviceprofile/name/USB-Camera-General
-
-# Restart:
-sudo snap restart edgex-device-usb-camera
-```
-Query the above URLs to make sure the changes have been reflected.
-
-**[tip]** Turn on device-usb-camera’s auto streaming:
-```bash
-sudo snap set edgex-device-usb-camera app-options=true
-sudo snap set edgex-device-usb-camera config.devicelist-protocols-usb-autostreaming=true
-sudo snap restart edgex-device-usb-camera.device-usb-camera
-```
+> **[tip]**  
+> Turn on device-usb-camera’s auto streaming:
+> ```bash
+> sudo snap set edgex-device-usb-camera app-options=true
+> sudo snap set edgex-device-usb-camera config.devicelist-protocols-usb-autostreaming=true
+> sudo snap restart edgex-device-usb-camera.device-usb-camera
+> ```
 
 ### 3. (Mosquitto) Setup MQTT Broker
 Install the mosquitto broker, or any other MQTT broker. We use port 1883 for MQTT (without TLS).
@@ -146,19 +152,23 @@ To stop when detached:
 ```bash
 sudo docker stop openvino
 ```
-**[debug]** Subscribe to the broker and see the predictions:
-```bash
-mosquitto_sub -t "openvino/MQTT-test-device/prediction"
-```
-```json
-{"objects":[{"detection":{"bounding_box":{"x_max":1.0,"x_min":0.1194220781326294,"y_max":0.9418730139732361,"y_min":0.06846112012863159},"confidence":0.6409656405448914,"label":"dog","label_id":11},"h":210,"roi_type":"dog","w":282,"x":38,"y":16}],"resolution":{"height":240,"width":320},"timestamp":9031881447638}
-...
-```
 
-**[debug]** Query core-data to check if raw predictions are being added via Device MQTT:
-```bash
-curl http://localhost:59880/api/v2/reading/device/name/MQTT-test-device
-```
+> **[debug]**  
+> Subscribe to the broker and see the predictions:
+> ```bash
+> mosquitto_sub -t "openvino/MQTT-test-device/prediction"
+> ```
+> ```json
+> {"objects":[{"detection":{"bounding_box":{"x_max":1.0,"x_min":0.1194220781326294,"y_max":0.9418730139732361,"y_min":0.06846112012863159},"confidence":0.6409656405448914,"label":"dog","label_id":11},"h":210,"roi_type":"dog","w":282,"x":38,"y":16}],"resolution":{"height":240,"width":320},"timestamp":9031881447638}
+> ...
+> ```
+
+> **[debug]**  
+> Query core-data to check if raw predictions are being added via Device MQTT:
+> ```bash
+> curl http://localhost:59880/api/v2/reading/device/name/MQTT-test-device
+> ```
+
 ### 5. (EdgeX) Setup Device MQTT
 
 #### Install
@@ -201,39 +211,43 @@ mediaType: "application/json"
 sudo snap start --enable edgex-device-mqtt
 ```
 
-**[debug]** Verify that the right profile has been uploaded:
-```bash
-curl http://localhost:59881/api/v2/deviceprofile/name/Test-Device-MQTT-Profile
-```
+> **[debug]**  
+> Verify that the right profile has been uploaded:
+> ```bash
+> curl http://localhost:59881/api/v2/deviceprofile/name/Test-Device-MQTT-Profile
+> ```
 
-**[debug]** Check the logs to see if there are errors:
-```bash
-sudo snap logs -f edgex-device-mqtt
-```
-To see if all messages pass through, enable the debugging first:
-```bash
-sudo snap set edgex-device-mqtt config.writable-loglevel=DEBUG
-sudo snap restart edgex-device-mqtt
-```
+> **[debug]**  
+> Check the logs to see if there are errors:
+> ```bash
+> sudo snap logs -f edgex-device-mqtt
+> ```
+> 
+> To see if all messages pass through, enable the debugging first:
+> ```bash
+> sudo snap set edgex-device-mqtt config.writable-loglevel=DEBUG
+> sudo snap restart edgex-device-mqtt
+> ```
 
-**[tip]** Need to change the device/device profile after service has started? Update the local files, delete from core-metadata, and restart:
-
-Delete the device:
-```bash
-curl -X DELETE http://localhost:59881/api/v2/device/name/MQTT-test-device
-```
-
-Delete the profile, if modified:
-```bash
-curl -X DELETE http://localhost:59881/api/v2/deviceprofile/name/Test-Device-MQTT-Profile
-```
-
-Restart:
-```bash
-sudo snap restart edgex-device-mqtt
-```
-
-Query the above URLs to make sure the changes have been reflected.
+> **[tip]**  
+> Need to change the device/device profile after service has started? Update the local files, delete from core-metadata, and restart:
+> 
+> Delete the device:
+> ```bash
+> curl -X DELETE http://localhost:59881/api/v2/device/name/MQTT-test-device
+> ```
+> 
+> Delete the profile, if modified:
+> ```bash
+> curl -X DELETE http://localhost:59881/api/v2/deviceprofile/name/Test-Device-MQTT-Profile
+> ```
+> 
+> Restart:
+> ```bash
+> sudo snap restart edgex-device-mqtt
+> ```
+> 
+> Query the above URLs to make sure the changes have been reflected.
 
 ### 6. (EdgeX) Setup eKuiper
 eKuiper filters prediction results and sends them back to edgex message bus.
@@ -286,10 +300,11 @@ edgex-ekuiper.kuiper-cli create rule filterPeople '
 }'
 ```
 
-**[debug]** Query results from EdgeX Core Data:
-```bash
-curl http://localhost:59880/api/v2/reading/device/name/people
-```
+> **[debug]**  
+> Query results from EdgeX Core Data:
+> ```bash
+> curl http://localhost:59880/api/v2/reading/device/name/people
+> ```
 
 ### 7. (Grafana) Visualize filtered predictions
 We use Grafana to query the filtered results from EdgeX Core Data. We use a Grafana plugin called [JSON API](https://grafana.com/grafana/plugins/marcusolsson-json-datasource/)to query and pick the needed information.
@@ -317,14 +332,16 @@ Save and test. You should see Not Found as follows, meaning that the server was 
 #### Create a dashboard
 To do so, go follow: + -> Create / Dashboard
 
-**[tip]** The remaining configurations are available as a Grafana dashboard export:
-1. Go to dashboard settings -> JSON Model -> add the content of [grafana-dashboard.json](https://github.com/canonical/edgex-demos/blob/main/openvino-object-detection/grafana-dashboard.json)
-2. Skip all the next Grafana-related configuration steps.
+> **[tip]**  
+> The remaining configurations are available as a Grafana dashboard export:
+> 1. Go to dashboard settings -> JSON Model -> add the content of [grafana-dashboard.json]> (https://github.com/canonical/edgex-demos/blob/main/openvino-object-detection/grafana-dashboard.json)
+> 2. Skip all the next Grafana-related configuration steps.
 
 Set the query range to 5min and refresh rate to `5s`
 ![](https://lh6.googleusercontent.com/a-BNhOU976M4rYAP77F422mI-zFlwUXtaXA2_owywuY4DAg6ggFBrOOAqchc7mSIU9uJ6xH16ljq2dyP6uR-e1uLCeEPkiXKpceITqfEjHdpHraykH3mfGND_m83vL3nR7En4JjC9sn3Vc-tWw)
 
-**[tip]** The range can be shorted by manually entering the from value such as: now-1m
+> **[tip]**  
+> The range can be shorted by manually entering the from value such as: now-1m
 
 #### Setup the panel
 a. Add an empty panel
@@ -417,11 +434,11 @@ curl -X 'POST' \
   
 The customized actions will occur on customized intervals (every 10 minutes) to scrub old events which stayed in core-data for more than 20 minutes (1200000000000 nanoseconds).
 
-**[tip]** Make sure the interval and action have been added successfully:
-```bash
-curl http://localhost:59861/api/v2/interval/name/10minutes
-curl http://localhost:59861/api/v2/intervalaction/name/scrub-aged-events-20m
-```
+> **[tip]** Make sure the interval and action have been added successfully:
+> ```bash
+> curl http://localhost:59861/api/v2/interval/name/10minutes
+> curl http://localhost:59861/api/v2/intervalaction/name/scrub-aged-events-20m
+> ```
 
 ### Future Work
 You may continue exploring by doing the following:
