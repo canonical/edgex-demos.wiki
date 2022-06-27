@@ -3,3 +3,11 @@ Welcome to the edgex-demos wiki!
 Demos:
 - [Object Detection with EdgeX and OpenVINO](Object-Detection-with-EdgeX-and-OpenVINO)
 - [Ambient-Sensing](Ambient-Sensing)
+
+---
+
+Contributing to this wiki:
+1. Import the wiki as a repository to your account.
+2. Add your changes to a branch, make a PR against the master branch on your fork.
+3. Create an issue here with a link to the PR, requesting review.
+4. The maintainers will merge and squash the changes from fork's branch into upstream's master.
