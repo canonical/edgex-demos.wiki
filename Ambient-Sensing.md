@@ -1,6 +1,6 @@
 ## Overview
 
-The demo involves setting up EdgeX to collect ambient sensing measurements from an MQTT broker. It will showcase the following aspects of EdgeX:
+The document walks you through setting up the EdgeX stack to collect ambient sensing measurements from an MQTT broker. It will showcase the following aspects of EdgeX:
 - Deployment using Snaps, allowing automatic updates out of the box
 - Devices (sensors) and their resources (sensor measurement classes) added to EdgeX's Metadata store
 - Sensor measurements ingested into EdgeX, for storage and further processing
@@ -33,13 +33,39 @@ sudo snap set edgexfoundry apps.security-secretstore-setup.config.tokenfileprovi
 sudo snap restart edgexfoundry.security-secretstore-setup
 ```
 
+## Installing the MQTT broker
+
+We use [Mosquitto](https://snapcraft.io/mosquitto)'s snap and install it on `jupiter`:
+
+```bash
+$ sudo snap install 
+mosquitto 2.0.14 from Mosquitto Team (mosquitto✓) installed
+```
+This installed the broker and well as the Mosquitto clients for publishing/subscribing using the CLI.
+
+By default, the server binds to the loopback interface. This can be verified by running `sudo ss -tulnp | grep 1883`.
+
+Since we would like to connect to the broker from another device (`pluto`), we should change the configurations an listen to the appropriate or all interfaces:
+```
+$ sudo cp /var/snap/mosquitto/common/mosquitto_example.conf /var/snap/mosquitto/common/mosquitto.conf
+
+$ sudo vi /var/snap/mosquitto/common/mosquitto.conf 
+# Add the following lines:
+# listener 1883 0.0.0.0
+# allow_anonymous true
+
+$ sudo snap restart mosquitto
+Restarted.
+
+$ sudo ss -tulnp | grep 1883
+tcp   LISTEN 0      100                             0.0.0.0:1883        0.0.0.0:*                                                                                users:(("mosquitto",pid=72270,fd=4))          
+```
+
 ## Setting up sensing input
 
 We assume that a sensor has been setup on `pluto` and the measurements for temperature and humidity are published to an MQTT broker at an interval. Setting up sensors and publishing their data to the broker is beyond the scope of this demo. 
 
-We use the following:
-- [Mosquitto](https://snapcraft.io/mosquitto) MQTT broker on `jupiter.local`
-- [DHT-MQTT](https://github.com/farshidtz/dht-mqtt) for reading data DHT11/DHT22 sensors on `pluto.local` and publishing to the broker. The configuration is as follows:
+We use [DHT-MQTT](https://github.com/farshidtz/dht-mqtt) for reading data DHT11/DHT22 sensors on `pluto.local` and publishing to the broker. The configuration is as follows:
 ```bash
 MQTT_BROKER=jupiter.local
 MQTT_BROKER_PORT=1883
@@ -60,6 +86,7 @@ pi/pluto/pluto-dht22/temperature 25.3
 pi/pluto/pluto-dht22/humidity 40.6
 ...
 ```
+The subscription can happen from any local device that has the mosquitto clients installed. The `-h jupiter.local` argument can be omitted if you subscribe from `jupiter` itself.
 
 The topics have `../<device>/<resource>` format; we only care about the last two parts to map measurements to the EdgeX device and resource setup in the next step. The payloads are the raw measurements, without any envelop object.
 
