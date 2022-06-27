@@ -10,7 +10,12 @@ We will use the following hardware and OS:
 - Raspberry Pi 4 running arm64 Ubuntu Core (hostname: `jupiter`), to run the EdgeX stack.
 - Raspberry Pi Zero W running armhf Raspberry Pi OS (hostname: `pluto`) to collect data from a connected DHT22 sensor.
 
-To interact with the APIs, we use the [HTTPie HTTP Client](https://snapcraft.io/httpie) which provides the `http` command. It is easy to use, prints pretty JSON output, and is available as a Snap! You can use any other HTTP client.
+
+Tools:
+- [HTTPie HTTP Client](https://snapcraft.io/httpie) which provides the `http` command. It is easy to use and prints pretty JSON output! We use this to interact with the HTTP APIs. You can use any other HTTP client.
+- [Mosquitto](https://snapcraft.io/mosquitto) which provides mqtt client for publishing and subscribing to MQTT brokers. Note that the snap also installs the broker which we don't need and stop and disable using `sudo snap stop --disable mosquitto`. We use the clients to subscribe to the broker. You can use any other MQTT client.
+- [YQ](https://snapcraft.io/yq) to validate YAML files and convert them to JSON.
+
 
 It is a good idea to read through the [Getting Started using Snaps](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers) before working on this walk-through or at any point to better understand the concepts.
 
@@ -33,12 +38,12 @@ sudo snap set edgexfoundry apps.security-secretstore-setup.config.tokenfileprovi
 sudo snap restart edgexfoundry.security-secretstore-setup
 ```
 
-## Installing the MQTT broker
+<!-- ## Installing the MQTT broker
 
 We use [Mosquitto](https://snapcraft.io/mosquitto)'s snap and install it on `jupiter`:
 
 ```bash
-$ sudo snap install 
+$ sudo snap install mosquitto
 mosquitto 2.0.14 from Mosquitto Team (mosquitto✓) installed
 ```
 This installed the broker and well as the Mosquitto clients for publishing/subscribing using the CLI.
@@ -59,34 +64,32 @@ Restarted.
 
 $ sudo ss -tulnp | grep 1883
 tcp   LISTEN 0      100                             0.0.0.0:1883        0.0.0.0:*                                                                                users:(("mosquitto",pid=72270,fd=4))          
-```
+``` -->
 
 ## Setting up sensing input
 
 We assume that a sensor has been setup on `pluto` and the measurements for temperature and humidity are published to an MQTT broker at an interval. Setting up sensors and publishing their data to the broker is beyond the scope of this demo. 
 
-We use [DHT-MQTT](https://github.com/farshidtz/dht-mqtt) for reading data DHT11/DHT22 sensors on `pluto.local` and publishing to the broker. The configuration is as follows:
+We use [DHT-MQTT](https://github.com/farshidtz/dht-mqtt) to read data a DHT22 sensor on `pluto` and publish to the [test.mosquitto.org](https://test.mosquitto.org/) public broker. The configuration is as follows:
 ```bash
-MQTT_BROKER=jupiter.local
+MQTT_BROKER=test.mosquitto.org
 MQTT_BROKER_PORT=1883
-MQTT_TOPIC_PREFIX=pi/pluto/pluto-dht22
+MQTT_TOPIC_PREFIX=edgex-demo/pluto/pluto-dht22
 MQTT_CLIENT_ID_PREFIX=pluto
 PIN=4
 SENSOR=DHT22
+INTERVAL=10
 ```
 
 Let's subscribe to the broker to verify the flow of sensing data:
 ```bash
-mosquitto_sub -h jupiter.local -t "#" -v
-```
-```
-pi/pluto/pluto-dht22/temperature 25.3
-pi/pluto/pluto-dht22/humidity 40.4
-pi/pluto/pluto-dht22/temperature 25.3
-pi/pluto/pluto-dht22/humidity 40.6
+$ mosquitto_sub -h test.mosquitto.org -t "edgex-demo/#"  -v
+edgex-demo/pluto-dht22/temperature 25.3
+edgex-demo/pluto-dht22/humidity 40.4
+edgex-demo/pluto-dht22/temperature 25.3
+edgex-demo/pluto-dht22/humidity 40.6
 ...
 ```
-The subscription can happen from any local device that has the mosquitto clients installed. The `-h jupiter.local` argument can be omitted if you subscribe from `jupiter` itself.
 
 The topics have `../<device>/<resource>` format; we only care about the last two parts to map measurements to the EdgeX device and resource setup in the next step. The payloads are the raw measurements, without any envelop object.
 
@@ -139,14 +142,20 @@ Add `devices/dht22.toml`:
 Update `configuration.toml` with snap option:
 ```bash
 sudo snap set edgex-device-mqtt app-options=true
+sudo snap set edgex-device-mqtt config.mqttbrokerinfo-host=test.mosquitto.org
+sudo snap set edgex-device-mqtt config.mqttbrokerinfo-clientid=""
 sudo snap set edgex-device-mqtt config.mqttbrokerinfo-usetopiclevels=true
-sudo snap set edgex-device-mqtt config.mqttbrokerinfo-incomingtopic=pi/pluto/#
+sudo snap set edgex-device-mqtt config.mqttbrokerinfo-incomingtopic=edgex-demo/#
 ```
+We are removing the default client id to make the client generate a random ID. It is important to do this to avoid conflicts, especially because we are using a public broker.
 
 This is equivalent to updating the following entries in the config file before service has started for the first time:
 ```toml
+[MQTTBrokerInfo]
+Host = "test.mosquitto.org"
+ClientId = ""
 UseTopicLevels = true
-IncomingTopic = "pi/pluto/#"
+IncomingTopic = "edgex-demo/#"
 ```
 
 With the configurations in place, we can now start the service:
@@ -292,7 +301,7 @@ Since we want to create an OS image pre-loaded with the configured system, we ne
 
 This snap should be build and uploaded to the store. We use `edgex-demo-ambient-sensing-config` as the snap name. 
 
-The source code is available [here](https://github.com/canonical/edgex-demos/tree/main/ambient-sensing/config-provider). You may [here](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers/#config-provider-snap) for more details.
+The source code is available [here](https://github.com/canonical/edgex-demos/tree/main/ambient-sensing/config-provider). You may refer to [docs](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers/#config-provider-snap) for more details.
 
 Build:
 ```
@@ -301,7 +310,7 @@ snapcraft
 
 This will build for your host architecture, so if your machine is `arm64`, it will result in a snap that has the same architecture. You can perform [remote builds](https://snapcraft.io/docs/remote-build) to build for other architectures.
 
-Let's upload the `arm64` snap and release to `latest/edge` channel:
+Let's upload the `arm64` snap and release it to the `latest/edge` channel:
 ```
 snapcraft upload --release=latest/edge ./edgex-demo-ambient-sensing-config_demo_amd64.snap
 ```
@@ -309,7 +318,7 @@ snapcraft upload --release=latest/edge ./edgex-demo-ambient-sensing-config_demo_
 ### Create an Ubuntu Core model assertion
 The model assertion is a document that describes the contents of the OS image. The document needs to be signed by its owner.
 
-Refer to the [this article](https://ubuntu.com/core/docs/custom-images#heading--signing) for details on how to sign the model assertion.
+Refer to [this article](https://ubuntu.com/core/docs/custom-images#heading--signing) for details on how to sign the model assertion.
 
 1. Create and register a key if you don't already have one:
 ```bash
@@ -322,7 +331,7 @@ snapcraft register-key
 ```
 We now have a registered key named `edgex-demo` which we'll use later.
 
-2. Now, create the model assertion. 
+2. Now, create the model assertion.
 
 First, make yourself familiar with the Ubuntu Core [model assertion](https://ubuntu.com/core/docs/reference/assertions/model).
 
@@ -376,15 +385,9 @@ snaps:
   type: app
   default-channel: latest/edge
   id: 5riI41SdX1gJYFdFXC5eoKzzBUEzSgqq
-
-# MQTT Broker
-- name: mosquitto
-  type : app
-  default-channel: latest/stable
-  id: mDxT0cGOHKSs62MOHSK5Ype0Na5UU2LB
 ```
 
-We haven't included the `base20` Ubuntu Core and `snapd` snaps because the image builder detect their need and includes them automatically.
+We haven't included the `core20` Ubuntu Core base and `snapd` snaps because the image builder detects their need and includes them automatically.
 
 > ℹ **Tip**  
 > Find your developer ID:
@@ -402,17 +405,14 @@ We sign the model using the `edgex-demo` key created and registered earlier.
 The snap sign command takes JSON as input and produces YAML as output! We use the YQ app to convert our model assertion to JSON before passing it in for signing.
 
 ```bash
-# if you don’t already have it
-sudo snap install yq
-
 # sign
 yq eval model.yaml -o=json | snap sign -k edgex-demo > model.signed.yaml
 
-# check
+# check the signed model
 cat model.signed.yaml
 ```
 
-Note: You need to repeat the signing every time you change the input model, because the signature is applied to a copy of the model.
+Note: You need to repeat the signing every time you change the input model, because the signature is calculated based on the model.
 
 ### Setup defaults using a Gadget snap
 Setting up default snap options and connection is possible via a Gadget snap.
@@ -446,6 +446,8 @@ $ snapcraft
 Snapped pc_20-0.4_amd64.snap
 ```
 
+The source code for the gadget snap is available [here](https://github.com/farshidtz/snapcore-pc-amd64-gadget/tree/edgex-demo-ambient-sensing).
+
 Note: You need to rebuild the snap every time you change the gadget.yaml file.
 
 ### Build the Ubuntu Core image
@@ -455,14 +457,13 @@ We use ubuntu-image and set the following:
 
 ```bash
 # install if you don’t already have it
-$ sudo snap install ubuntu-image --beta --classic
-
-# build the image
-$ ubuntu-image snap edgex-model-signed.yaml --validation=enforce --snap pc_20-0.4_amd64.snap
+$ ubuntu-image snap model.signed.yaml --validation=enforce --snap pc_20-0.4_amd64.snap 
+Fetching snapd
 Fetching pc-kernel
 Fetching core20
 Fetching edgexfoundry
-...
+Fetching edgex-device-mqtt
+Fetching edgex-demo-ambient-sensing-config
 WARNING: "pc" installed from local snaps disconnected from a store cannot be refreshed subsequently!
 Copying "pc_20-0.4_amd64.snap" (pc)
 
@@ -473,15 +474,16 @@ pc.img: DOS/MBR boot sector, extended partition table (last)
 
 **The image file is now ready to be flashed on a medium to create a bootable drive with the needed applications and configuration!**
 
-You can refer to the one of following to flash the image:
+You can use one of following to flash the image:
 - [Ubuntu Startup Disk Creator](https://ubuntu.com/tutorials/create-a-usb-stick-on-ubuntu)
 - [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
 - [`dd` command](https://ubuntu.com/download/iot/installation-media)
 
 ### Run in an emulator
 Instead of flashing the image and booting on actual hardware, we run it in an emulator.
+This makes it easier to quickly try the image and find out possible issues.
 
-We use an emulator for `amd64` gadget and image. You may refer to [Testing Ubuntu Core with QEMU](https://ubuntu.com/core/docs/testing-with-qemu) and [Image building](https://ubuntu.com/core/docs/image-building#heading--testing) for more information.
+We use a `amd64` QEMU emulator. You may refer to [Testing Ubuntu Core with QEMU](https://ubuntu.com/core/docs/testing-with-qemu) and [Image building](https://ubuntu.com/core/docs/image-building#heading--testing) for more information.
 
 Run the following command and wait for the boot to complete:
 ```bash
