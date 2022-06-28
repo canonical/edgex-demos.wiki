@@ -208,6 +208,7 @@ Origin               Device       ProfileName                  Value         Val
 28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  4.020000e+01  Float32
 28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  2.630000e+01  Float32
 ...
+```
 
 Or using HTTPie:
 ```bash
