@@ -15,6 +15,7 @@ Tools:
 - [HTTPie HTTP Client](https://snapcraft.io/httpie) which provides the `http` command. It is easy to use and prints pretty JSON output! We use this to interact with the HTTP APIs. You can use any other HTTP client.
 - [Mosquitto](https://snapcraft.io/mosquitto) which provides mqtt client for publishing and subscribing to MQTT brokers. Note that the snap also installs the broker which we don't need and stop and disable using `sudo snap stop --disable mosquitto`. We use the clients to subscribe to the broker. You can use any other MQTT client.
 - [YQ](https://snapcraft.io/yq) to validate YAML files and convert them to JSON.
+- [ubuntu-image](https://snapcraft.io/ubuntu-image) to build the Ubuntu Core image.
 
 
 It is a good idea to read through the [Getting Started using Snaps](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers) before working on this walk-through or at any point to better understand the concepts.
@@ -462,7 +463,6 @@ We use ubuntu-image and set the following:
 - Path to gadget snap that we built in the previous steps
 
 ```bash
-# install if you don’t already have it
 $ ubuntu-image snap model.signed.yaml --validation=enforce --snap pc_20-0.4_amd64.snap 
 Fetching snapd
 Fetching pc-kernel
