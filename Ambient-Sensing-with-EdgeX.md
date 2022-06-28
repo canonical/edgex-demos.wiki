@@ -528,8 +528,6 @@ network                           edgex-device-mqtt:network             :network
 network                           edgexfoundry:network                  :network                                         -
 network-bind                      edgex-device-mqtt:network-bind        :network-bind                                    -
 network-bind                      edgexfoundry:network-bind             :network-bind                                    -
-network-bind                      http:network-bind                     :network-bind                                    -
-snapd-control                     http:snapd-control                    :snapd-control                                   -
 ```
 
 ## References
