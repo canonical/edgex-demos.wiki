@@ -394,14 +394,14 @@ snaps:
 We haven't included the `core20` Ubuntu Core base and `snapd` snaps because the image builder detects their need and includes them automatically.
 
 > ℹ **Tip**  
-> Find your developer ID:
-> ```
+> Find your developer ID using CLI:
+> ```bash
 > $ snapcraft whoami
-> email:        farshid.tavakolizadeh@canonical.com
+> ...
 > developer-id: SZ4OfFv8DVM9om64iYrgojDLgbzI0eiL
-> 
-> Or from https://dashboard.snapcraft.io.
 > ```
+>
+> Or from https://dashboard.snapcraft.io.
 
 3. Sign the model
 We sign the model using the `edgex-demo` key created and registered earlier. 
@@ -450,7 +450,7 @@ $ snapcraft
 Snapped pc_20-0.4_amd64.snap
 ```
 
-The source code for the gadget snap is available [here](https://github.com/farshidtz/snapcore-pc-amd64-gadget/tree/edgex-demo-ambient-sensing).
+The source code for the gadget snap is available [here](https://github.com/canonical/edgex-demos/tree/main/ambient-sensing).
 
 Note: You need to rebuild the snap every time you change the gadget.yaml file.
 
