@@ -12,8 +12,9 @@ We will use the following hardware and OS:
 
 
 Tools:
-- [HTTPie HTTP Client](https://snapcraft.io/httpie) which provides the `http` command. It is easy to use and prints pretty JSON output! We use this to interact with the HTTP APIs. You can use any other HTTP client.
 - [Mosquitto](https://snapcraft.io/mosquitto) which provides mqtt client for publishing and subscribing to MQTT brokers. Note that the snap also installs the broker which we don't need and stop and disable using `sudo snap stop --disable mosquitto`. We use the clients to subscribe to the broker. You can use any other MQTT client.
+- [EdgeX CLI](https://snapcraft.io/edgex-cli) which is a wrapper for various EdgeX REST APIs. 
+- [HTTPie HTTP Client](https://snapcraft.io/httpie) which provides the `http` command. It is easy to use and prints pretty JSON output! We use this to interact with the HTTP APIs. You can use any other HTTP client.
 - [YQ](https://snapcraft.io/yq) to validate YAML files and convert them to JSON.
 - [ubuntu-image](https://snapcraft.io/ubuntu-image) to build the Ubuntu Core image.
 
@@ -182,10 +183,14 @@ sudo snap start edgex-device-mqtt
 >
 > ```bash
 > # Delete device:
-> http DELETE http://localhost:59881/api/v2/device/name/pluto-dht22
+> edgex-cli device rm --name=pluto-dht22
+> # or:
+> # http DELETE http://localhost:59881/api/v2/device/name/pluto-dht22
 >
 > # Delete profile, if modified:
-> http DELETE http://localhost:59881/api/v2/deviceprofile/name/temperature-humidity-sensor
+> edgex-cli deviceprofile rm --name=temperature-humidity-sensor
+> # or:
+> # http DELETE http://localhost:59881/api/v2/deviceprofile/name/temperature-humidity-sensor
 >
 > # Restart:
 > sudo snap restart edgex-device-mqtt
@@ -195,6 +200,16 @@ sudo snap start edgex-device-mqtt
 Refer to [Core Data API docs](https://docs.edgexfoundry.org/2.2/api/core/Ch-APICoreData/) to get familiar with the API endpoints.
 
 Let's query EdgeX Core Data to check if measurements (readings) are being added via Device MQTT. We use the `readings` endpoint and query just 2 records. To query locally, on `jupiter`:
+
+Using EdgeX CLI:
+```bash
+$ edgex-cli reading list
+Origin               Device       ProfileName                  Value         ValueType
+28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  4.020000e+01  Float32
+28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  2.630000e+01  Float32
+...
+
+Or using HTTPie:
 ```bash
 http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --body
 ```
@@ -204,25 +219,25 @@ http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --bod
     "readings": [
         {
             "deviceName": "pluto-dht22",
-            "id": "94e2fbf8-4da5-403b-97a0-6b9cd7fab00e",
-            "origin": 1655806229236796266,
+            "id": "20fa82bd-5de7-4e53-a962-c3846b859376",
+            "origin": 1656429787689978119,
             "profileName": "temperature-humidity-sensor",
             "resourceName": "humidity",
-            "value": "4.120000e+01",
+            "value": "4.020000e+01",
             "valueType": "Float32"
         },
         {
             "deviceName": "pluto-dht22",
-            "id": "b5588876-cef9-4fde-bf29-87ab0a92f187",
-            "origin": 1655806229234657153,
+            "id": "a6051b94-6d4c-4bdf-99ea-16a85b1e5a37",
+            "origin": 1656429787623342364,
             "profileName": "temperature-humidity-sensor",
             "resourceName": "temperature",
-            "value": "2.560000e+01",
+            "value": "2.630000e+01",
             "valueType": "Float32"
         }
     ],
     "statusCode": 200,
-    "totalCount": 16
+    "totalCount": 2478
 }
 ```
 
