@@ -203,14 +203,14 @@ Let's query EdgeX Core Data to check if measurements (readings) are being added 
 
 Using EdgeX CLI:
 ```bash
-$ edgex-cli reading list
+$ edgex-cli reading list --limit=2
 Origin               Device       ProfileName                  Value         ValueType
 28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  4.020000e+01  Float32
 28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  2.630000e+01  Float32
 ...
 ```
  
-Or using HTTPie, we call the `reading` endpoint and query 2 records:
+Or using HTTPie, we call the `reading` endpoint for our device and query 2 records:
 ```bash
 http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --body
 ```
