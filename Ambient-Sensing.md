@@ -7,8 +7,8 @@ The document walks you through setting up the EdgeX stack to collect ambient sen
 - Creation of an Ubuntu Core OS image, preloaded with the EdgeX stack
 
 We will use the following hardware and OS:
-- Raspberry Pi 4 running arm64 Ubuntu Core (hostname: `jupiter`), to run the EdgeX stack.
-- Raspberry Pi Zero W running armhf Raspberry Pi OS (hostname: `pluto`) to collect data from a connected DHT22 sensor.
+- Raspberry Pi 4 running `arm64` Ubuntu Core (hostname: `jupiter`), to run the EdgeX stack.
+- Raspberry Pi Zero W running `armhf` Raspberry Pi OS (hostname: `pluto`) to collect data from a connected DHT22 sensor.
 
 
 Tools:
@@ -25,7 +25,8 @@ The [EdgeX platform snap](https://snapcraft.io/edgexfoundry), called `edgexfound
 
 To install the latest stable:
 ```bash
-sudo snap install edgexfoundry
+$ sudo snap install edgexfoundry
+edgexfoundry 2.2.0+2 from Canonical✓ installed
 ```
 
 After installation, a set of Secret Store tokens get created which are valid for 1 hour. 
@@ -97,7 +98,8 @@ The topics have `../<device>/<resource>` format; we only care about the last two
 
 Install the [EdgeX Device MQTT](https://snapcraft.io/edgex-device-mqtt) service on `jupiter`:
 ```bash
-sudo snap install edgex-device-mqtt
+$ sudo snap install edgex-device-mqtt
+edgex-device-mqtt 2.2.0 from Canonical✓ installed
 ```
 
 The service is NOT started by default. We need to configure and then start it.
@@ -305,7 +307,9 @@ The source code is available [here](https://github.com/canonical/edgex-demos/tre
 
 Build:
 ```
-snapcraft
+$ snapcraft
+...
+Snapped edgex-demo-ambient-sensing-config_demo_amd64.snap
 ```
 
 This will build for your host architecture, so if your machine is `arm64`, it will result in a snap that has the same architecture. You can perform [remote builds](https://snapcraft.io/docs/remote-build) to build for other architectures.
@@ -498,6 +502,34 @@ Once the boot is complete, it will prompt for your email address to deploy your 
 Connect to it via SSH
 ```bash
 ssh <user>@localhost -p 8022
+```
+
+List the installed snaps:
+```
+$ snap list
+Name                               Version          Rev    Tracking       Publisher      Notes
+core18                             20220428         2409   latest/stable  canonical✓     base
+core20                             20220527         1518   latest/stable  canonical✓     base
+edgex-demo-ambient-sensing-config  demo             3      latest/edge    farshidtz      -
+edgex-device-mqtt                  2.2.0            2369   latest/stable  canonical✓     -
+edgexfoundry                       2.2.0+2          3722   latest/stable  canonical✓     -
+pc                                 20-0.4           x1     -              -              gadget
+pc-kernel                          5.4.0-121.137.1  1049   20/stable      canonical✓     kernel
+snapd                              2.56             16010  latest/stable  canonical✓     snapd
+```
+
+List the snap connections in the system:
+```
+$ snap connections
+Interface                         Plug                                  Slot                                             Notes
+content[device-config]            edgex-device-mqtt:device-config       edgex-demo-ambient-sensing-config:device-config  gadget
+content[edgex-secretstore-token]  edgexfoundry:edgex-secretstore-token  edgex-device-mqtt:edgex-secretstore-token        -
+network                           edgex-device-mqtt:network             :network                                         -
+network                           edgexfoundry:network                  :network                                         -
+network-bind                      edgex-device-mqtt:network-bind        :network-bind                                    -
+network-bind                      edgexfoundry:network-bind             :network-bind                                    -
+network-bind                      http:network-bind                     :network-bind                                    -
+snapd-control                     http:snapd-control                    :snapd-control                                   -
 ```
 
 ## References
