@@ -19,7 +19,7 @@ Tools:
 
 It is a good idea to read through the [Getting Started using Snaps](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers) before working on this walk-through or at any point to better understand the concepts.
 
-## Installing the EdgeX platform
+## Install the EdgeX platform
 
 The [EdgeX platform snap](https://snapcraft.io/edgexfoundry), called `edgexfoundry`, contains the core and several other components. We need to install this on `jupiter`.
 
@@ -39,7 +39,7 @@ sudo snap set edgexfoundry apps.security-secretstore-setup.config.tokenfileprovi
 sudo snap restart edgexfoundry.security-secretstore-setup
 ```
 
-<!-- ## Installing the MQTT broker
+<!-- ## Install the MQTT broker
 
 We use [Mosquitto](https://snapcraft.io/mosquitto)'s snap and install it on `jupiter`:
 
@@ -67,7 +67,7 @@ $ sudo ss -tulnp | grep 1883
 tcp   LISTEN 0      100                             0.0.0.0:1883        0.0.0.0:*                                                                                users:(("mosquitto",pid=72270,fd=4))          
 ``` -->
 
-## Setting up sensing input
+## Setup the sensing input
 
 We assume that a sensor has been setup on `pluto` and the measurements for temperature and humidity are published to an MQTT broker at an interval. Setting up sensors and publishing their data to the broker is beyond the scope of this demo. 
 
@@ -94,7 +94,7 @@ edgex-demo/pluto-dht22/humidity 40.6
 
 The topics have `../<device>/<resource>` format; we only care about the last two parts to map measurements to the EdgeX device and resource setup in the next step. The payloads are the raw measurements, without any envelop object.
 
-## Setting up the EdgeX MQTT service
+## Setup the EdgeX MQTT service
 
 Install the [EdgeX Device MQTT](https://snapcraft.io/edgex-device-mqtt) service on `jupiter`:
 ```bash
@@ -190,7 +190,7 @@ sudo snap start edgex-device-mqtt
 > sudo snap restart edgex-device-mqtt
 > ```
 
-## Querying stored data from EdgeX
+## Query stored data from EdgeX
 Refer to [Core Data API docs](https://docs.edgexfoundry.org/2.2/api/core/Ch-APICoreData/) to get familiar with the API endpoints.
 
 Let's query EdgeX Core Data to check if measurements (readings) are being added via Device MQTT. We use the `readings` endpoint and query just 2 records. To query locally, on `jupiter`:
@@ -228,7 +228,7 @@ http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --bod
 Querying from another device is possible via the API Gateway and with appropriate credentials.
 Refer to the [docs](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers/#adding-api-gateway-users) to learn how to add a user and pass its token to query externally.
 
-<!-- ## Visualizing sensor data with Grafana
+<!-- ## Visualize sensor data with Grafana
 We use Grafana to query the readings from EdgeX Core Data. We use a Grafana plugin called [JSON API](https://grafana.com/grafana/plugins/marcusolsson-json-datasource/)to query and pick the needed information.
 
 #### Install
@@ -288,8 +288,8 @@ Save and go back to the dashboard view. It should auto refresh every 5s as previ
 
 Setup a panel for humidity by cloning the Temperature panel and changing the relevant fields. -->
 
-## Creating an OS image with all the above
-Now, let's create an OS image that includes all the above (except for the sensing part) and can be easily flashed on storage medium to create a bootable drive. This will make it very easy to onboard gateway devices preloaded with the EdgeX stack!
+## Create an OS image with all the above
+Now, let's create an OS image that includes all the above (except for the sensing part) that can be easily flashed on a storage medium to create a bootable drive. This will make it very easy to onboard gateway devices preloaded with the EdgeX stack!
 
 Perform the following steps on your personal computer.
 
