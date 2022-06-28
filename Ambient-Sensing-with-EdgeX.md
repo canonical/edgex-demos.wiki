@@ -210,7 +210,7 @@ Origin               Device       ProfileName                  Value         Val
 ...
 ```
  
-Or using HTTPie, we call the `readings` endpoint and query 2 records:
+Or using HTTPie, we call the `reading` endpoint and query 2 records:
 ```bash
 http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --body
 ```
