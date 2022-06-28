@@ -403,6 +403,8 @@ We haven't included the `core20` Ubuntu Core base and `snapd` snaps because the 
 >
 > Or from https://dashboard.snapcraft.io.
 
+The model assertion file is also available [here](https://github.com/canonical/edgex-demos/blob/main/ambient-sensing/ubuntu-core/model.yaml).
+
 3. Sign the model
 We sign the model using the `edgex-demo` key created and registered earlier. 
 
