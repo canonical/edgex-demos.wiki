@@ -478,6 +478,8 @@ $ file pc.img
 pc.img: DOS/MBR boot sector, extended partition table (last)
 ```
 
+The warning is because we side-loaded the gadget for demonstration purposes. In production settings, a custom gadget would need to be uploaded to the [store](https://ubuntu.com/internet-of-things/appstore) to receive updates.
+
 **The image file is now ready to be flashed on a medium to create a bootable drive with the needed applications and configuration!**
 
 You can use one of following to flash the image:
@@ -497,7 +499,7 @@ sudo qemu-system-x86_64 -smp 4 -m 4096  -net nic,model=virtio -net user,hostfwd=
 ```
 The above command forwards the port 22 of the emulator to 8022 on the host. Refer to the above references on how to SSH.
 
-To forward additional ports, add more: hostfwd=tcp::PORT_ON_HOST-:PORT_IN_EMULATOR values to -net.
+To forward additional ports, add more `hostfwd=tcp::PORT_ON_HOST-:PORT_IN_EMULATOR` values to `-net`.
 
 Once the boot is complete, it will prompt for your email address to deploy your public key. This manual step can be avoided by pre-loading the image with user data.
 
