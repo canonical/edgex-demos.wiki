@@ -143,7 +143,7 @@ Add `devices/dht22.toml`:
        CommandTopic = "CommandTopic"
 ```
 
-Update `configuration.toml` with snap option:
+Update the server configurations with snap option:
 ```bash
 sudo snap set edgex-device-mqtt app-options=true
 sudo snap set edgex-device-mqtt config.mqttbrokerinfo-host=test.mosquitto.org
@@ -306,7 +306,7 @@ Save and go back to the dashboard view. It should auto refresh every 5s as previ
 Setup a panel for humidity by cloning the Temperature panel and changing the relevant fields. -->
 
 ## Create an OS image with all the above
-Now, let's create an OS image that includes all the above (except for the sensing part) that can be easily flashed on a storage medium to create a bootable drive. This will make it very easy to onboard gateway devices preloaded with the EdgeX stack!
+Now, let's create an [Ubuntu Core](https://ubuntu.com/core) OS image that includes all the above (except for the sensing part) that can be easily flashed on a storage medium to create a bootable drive. This will make it very easy to onboard gateway devices preloaded with the EdgeX stack!
 
 Perform the following steps on your personal computer.
 
@@ -554,6 +554,7 @@ network-bind                      edgexfoundry:network-bind             :network
 - [Getting Started using Snaps](https://docs.edgexfoundry.org/2.2/getting-started/Ch-GettingStartedSnapUsers)
 - [EdgeX Core Data](https://docs.edgexfoundry.org/2.2/microservices/core/data/Ch-CoreData/)
 - [Gadget snaps](https://snapcraft.io/docs/gadget-snap)
+- [Ubuntu Core](https://ubuntu.com/core)
 - [Testing Ubuntu Core with QEMU](https://ubuntu.com/core/docs/testing-with-qemu)
 - [Ubuntu Core - Image building](https://ubuntu.com/core/docs/image-building#heading--testing)
 - [Ubuntu Core - Custom images](https://ubuntu.com/core/docs/custom-images)
