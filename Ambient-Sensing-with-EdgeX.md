@@ -199,7 +199,7 @@ sudo snap start edgex-device-mqtt
 ## Query stored data from EdgeX
 Refer to [Core Data API docs](https://docs.edgexfoundry.org/2.2/api/core/Ch-APICoreData/) to get familiar with the API endpoints.
 
-Let's query EdgeX Core Data to check if measurements (readings) are being added via Device MQTT. We use the `readings` endpoint and query just 2 records. To query locally, on `jupiter`:
+Let's query EdgeX Core Data to check if measurements (readings) are being added via Device MQTT. To query locally, on `jupiter`:
 
 Using EdgeX CLI:
 ```bash
@@ -209,8 +209,8 @@ Origin               Device       ProfileName                  Value         Val
 28 Jun 22 15:23 UTC  pluto-dht22  temperature-humidity-sensor  2.630000e+01  Float32
 ...
 ```
-
-Or using HTTPie:
+ 
+Or using HTTPie, we call the `readings` endpoint and query 2 records:
 ```bash
 http http://localhost:59880/api/v2/reading/device/name/pluto-dht22?limit=2 --body
 ```
