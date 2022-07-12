@@ -1,4 +1,5 @@
 ## Overview
+![](https://raw.githubusercontent.com/canonical/edgex-demos/main/ambient-sensing/figures/overview.svg)
 
 The document walks you through setting up the EdgeX stack to collect ambient sensing measurements from an MQTT broker. It will showcase the following aspects of EdgeX:
 - Deployment using Snaps, allowing automatic updates out of the box
