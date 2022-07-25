@@ -1,7 +1,7 @@
 Welcome to the edgex-demos wiki!
 
 **Demo walkthroughs:**
-- [Object Detection with EdgeX and OpenVINO](Object-Detection-with-EdgeX-and-OpenVINO)
+- [Object Detection with EdgeX and OpenVINO](https://github.com/canonical/edgex-demos/tree/main/openvino-object-detection)
 - [Ambient Sensing with EdgeX](Ambient-Sensing-with-EdgeX)
 
 ---
