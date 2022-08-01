@@ -1,1 +1,1 @@
-Moved to https://github.com/canonical/edgex-demos/tree/main/openvino-object-detection
+Moved to https://github.com/canonical/edgex-demos/tree/main/openvino-object-detection#readme
