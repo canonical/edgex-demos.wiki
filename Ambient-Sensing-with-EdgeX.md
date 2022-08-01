@@ -1,1 +1,1 @@
-Moved to https://github.com/canonical/edgex-demos/blob/main/ambient-sensing/README.md
+Moved to https://github.com/canonical/edgex-demos/tree/main/ambient-sensing#readme
